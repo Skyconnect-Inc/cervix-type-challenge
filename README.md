@@ -59,7 +59,7 @@ You need:
 
 - macOS or Linux (on Windows, use WSL), 8 GB of memory and 5 GB of free disk. No GPU.
 - `make` (on a Mac: `xcode-select --install`).
-- [uv](https://docs.astral.sh/uv/).
+- [uv](https://docs.astral.sh/uv/) and the [GitHub CLI](https://cli.github.com/) (`gh`), logged in.
 - [Docker](https://docs.docker.com/get-docker/) with Compose, or Podman.
 - A Kaggle account. Under [Settings](https://www.kaggle.com/settings), choose **Create New Token**,
   save the file as `~/.kaggle/kaggle.json`, then run `chmod 600 ~/.kaggle/kaggle.json`.
@@ -144,10 +144,34 @@ well it did on your test set, read live from MLflow, so a supervisor can judge h
 
 ## Hand in
 
+Work in your own **private** copy of this repo:
+
+```bash
+gh repo create cervix-type-<your-name> --private --clone \
+  --template Skyconnect-Inc/cervix-type-challenge
+```
+
+(Or on GitHub: **Use this template** -> **Create a new repository** -> **Private**.)
+
+When you are done:
+
 1. Stop the servers. Save the notebook with its outputs showing.
-2. Zip the folder **without** `.venv/` and `data/`. Keep `mlflow.db` and `mlartifacts/`
-   so we can load your model.
-3. Send the zip to the person who sent you this challenge.
+2. Commit and push your code, notebook and `SUBMISSION.md`.
+3. Publish your model as a release. `mlflow.db` and `mlartifacts/` hold it, and they stay
+   out of git:
+
+   ```bash
+   zip -r model.zip mlflow.db mlartifacts
+   gh release create v1 model.zip --title "Champion model" --notes "test_macro_f1: <your number>"
+   ```
+
+4. Add **GodsonNtungi** to the repo: **Settings -> Collaborators -> Add people**, or
+
+   ```bash
+   gh api -X PUT repos/<your-user>/cervix-type-<your-name>/collaborators/GodsonNtungi -f permission=pull
+   ```
+
+Adding us is your hand-in. We look at the last commit pushed before then.
 
 We will run your champion model on photos you have not seen. If the number we get is far
 from the number you logged, we will want to know why, so tell us in `SUBMISSION.md` if
