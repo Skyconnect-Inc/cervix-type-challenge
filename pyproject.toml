@@ -1,0 +1,37 @@
+[project]
+name = "cervix-type"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+  "mlflow",
+  "torch",
+  "torchvision",
+  "scikit-learn",
+  "pandas",
+  "pillow",
+  "fastapi",
+  "uvicorn",
+  "python-multipart",
+  "httpx",
+]
+
+# notebook-only tools, left out of the Docker image
+[dependency-groups]
+dev = ["jupyterlab", "matplotlib", "kaggle"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cervix", "backend"]
+
+# CPU-only torch inside Docker; the CUDA build adds gigabytes nobody here uses
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

@@ -1,0 +1,37 @@
+# The repo is mounted at /app, so mlflow.db, mlartifacts/ and code edits stay on your machine.
+x-app: &app
+  build: .
+  image: cervix-type
+  volumes: [".:/app"]
+
+services:
+  mlflow:
+    <<: *app
+    command: >
+      mlflow server --backend-store-uri sqlite:////app/mlflow.db --artifacts-destination /app/mlartifacts
+      --host 0.0.0.0 --port 5050
+      --allowed-hosts mlflow,mlflow:5050,localhost,localhost:5050,127.0.0.1,127.0.0.1:5050
+    ports: ["127.0.0.1:5050:5050"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5050/health')"]
+      interval: 5s
+      retries: 20
+
+  model:
+    <<: *app
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5050
+    command: ["sh", "scripts/serve_champion.sh"]
+    ports: ["127.0.0.1:5051:5051"]
+    depends_on:
+      mlflow: { condition: service_healthy }
+
+  api:
+    <<: *app
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5050
+      MODEL_SERVER_URL: http://model:5051
+    command: uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      mlflow: { condition: service_healthy }

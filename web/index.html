@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cervix Type</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 16px; color: #1f2933; background: #fff; }
+    h1 { font-size: 1.4rem; }
+    img { max-width: 224px; display: block; margin: 1rem 0; border-radius: 4px; }
+    pre { background: #f2f4f5; padding: 1rem; overflow-x: auto; }
+    button { padding: .5rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Cervix type</h1>
+  <p>Upload a cervix photo taken after acetic acid.</p>
+
+  <form id="form">
+    <input type="file" id="file" name="file" accept="image/*" required>
+    <button type="submit">Check type</button>
+  </form>
+  <img id="preview" alt="" hidden>
+
+  <!-- TODO: replace the raw output with something a clinician can read at a glance -->
+  <pre id="result"></pre>
+
+  <script>
+    const form = document.getElementById("form");
+    const file = document.getElementById("file");
+    const preview = document.getElementById("preview");
+    const result = document.getElementById("result");
+
+    file.addEventListener("change", () => {
+      if (!file.files[0]) return;
+      preview.src = URL.createObjectURL(file.files[0]);
+      preview.hidden = false;
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = new FormData();
+      body.append("file", file.files[0]);
+      result.textContent = "Checking...";
+      const res = await fetch("/predict", { method: "POST", body });
+      result.textContent = JSON.stringify(await res.json(), null, 2);
+    });
+  </script>
+</body>
+</html>
